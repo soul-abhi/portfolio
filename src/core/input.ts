@@ -23,7 +23,24 @@ export interface InputHooks {
   onJump(n: number): void;
   onHome(): void;
   onHelp(): void;
+  /** True while the arrow keys should walk the road rather than step the tour. */
+  canWalk(): boolean;
+  onJumpUp(): void;
+  /** Go into the place he is standing at. False if there is none. */
+  onEnter(): boolean;
 }
+
+/** Keys that walk, by physical position so WASD works on any layout. */
+const WALK: Record<string, readonly [number, number]> = {
+  ArrowRight: [1, 0],
+  ArrowLeft: [-1, 0],
+  ArrowUp: [0, -1],
+  ArrowDown: [0, 1],
+  KeyD: [1, 0],
+  KeyA: [-1, 0],
+  KeyW: [0, -1],
+  KeyS: [0, 1],
+};
 
 interface Pointer {
   x: number;
@@ -53,6 +70,8 @@ export class Input {
   private last = { x: 0, y: 0 };
   private pinchDist = 0;
   private pinched = false;
+  private held = new Set<string>();
+  private running = false;
 
   constructor(
     private el: HTMLElement,
@@ -68,6 +87,20 @@ export class Input {
     el.addEventListener('pointercancel', this.onUp);
     el.addEventListener('contextmenu', (e) => e.preventDefault());
     window.addEventListener('keydown', this.onKey);
+    window.addEventListener('keyup', this.onKeyUp);
+    window.addEventListener('blur', this.letGo);
+  }
+
+  /** The direction being held, or null when no walking key is down. */
+  get steering(): { x: number; y: number; run: boolean } | null {
+    if (this.held.size === 0) return null;
+    let x = 0;
+    let y = 0;
+    for (const code of this.held) {
+      x += WALK[code]![0];
+      y += WALK[code]![1];
+    }
+    return { x: Math.sign(x), y: Math.sign(y), run: this.running };
   }
 
   /** Detaches every listener, for when the surface hands the page over to the Content view. */
@@ -78,6 +111,8 @@ export class Input {
     this.el.removeEventListener('pointerup', this.onUp);
     this.el.removeEventListener('pointercancel', this.onUp);
     window.removeEventListener('keydown', this.onKey);
+    window.removeEventListener('keyup', this.onKeyUp);
+    window.removeEventListener('blur', this.letGo);
   }
 
   /** True if the gesture that just ended was a drag, so clicks can be ignored. */
@@ -166,10 +201,42 @@ export class Input {
     if (wasGesture) this.hooks.onGestureEnd();
   };
 
+  private onKeyUp = (e: KeyboardEvent): void => {
+    this.held.delete(e.code);
+    this.running = e.shiftKey;
+  };
+
+  /** Keys released while another window has focus never report it. */
+  private letGo = (): void => {
+    this.held.clear();
+    this.running = false;
+  };
+
   private onKey = (e: KeyboardEvent): void => {
     if (e.metaKey || e.ctrlKey || e.altKey) return;
     // Keys typed into a field are text, not navigation.
     if (isEditable(e.target)) return;
+
+    this.running = e.shiftKey;
+    if (this.hooks.canWalk()) {
+      if (WALK[e.code]) {
+        this.held.add(e.code);
+        e.preventDefault();
+        return;
+      }
+      // Space and Enter still press whatever button has the focus.
+      const onButton = e.target instanceof HTMLElement && e.target.matches('button, a');
+      if (e.key === ' ' && !onButton) {
+        if (!e.repeat) this.hooks.onJumpUp();
+        e.preventDefault();
+        return;
+      }
+      if (e.key === 'Enter' && onButton) return;
+      if ((e.code === 'KeyE' || (e.key === 'Enter' && !e.shiftKey)) && !e.repeat && this.hooks.onEnter()) {
+        e.preventDefault();
+        return;
+      }
+    }
 
     switch (e.key) {
       case 'Enter':

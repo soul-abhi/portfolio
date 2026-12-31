@@ -24,10 +24,12 @@ export class Hud {
   private crumbs: HTMLElement;
   private help: HTMLElement;
   private stratum: HTMLElement;
+  private lamps: HTMLElement;
+  private embers: HTMLElement;
   private lastPath = '';
 
   constructor(
-    root: HTMLElement,
+    private root: HTMLElement,
     private onGoto: (id: string) => void,
   ) {
     root.innerHTML = `
@@ -40,6 +42,10 @@ export class Hud {
       </div>
 
       <div class="hud__tr">
+        <div class="tally" role="status" aria-label="Progress on the road">
+          <span class="tally__item"><i class="tally__lamp" aria-hidden="true"></i><span class="tally__k">Lamps</span><b class="t-lamps"></b></span>
+          <span class="tally__item"><i class="tally__ember" aria-hidden="true"></i><span class="tally__k">Embers</span><b class="t-embers"></b></span>
+        </div>
         <span class="draft">DRAFT COPY</span>
       </div>
 
@@ -53,10 +59,12 @@ export class Hud {
 
       <div class="hud__bl">
         <ul class="legend">
-          <li><kbd>click</kbd> go in</li>
-          <li><kbd>scroll</kbd> next / previous</li>
-          <li><kbd>enter</kbd> next system</li>
-          <li><kbd>esc</kbd> ascend</li>
+          <li class="on-surface"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> walk</li>
+          <li class="on-surface"><kbd>space</kbd> jump</li>
+          <li class="on-surface"><kbd>E</kbd> go in</li>
+          <li class="below"><kbd>click</kbd> go deeper</li>
+          <li class="below"><kbd>esc</kbd> back up</li>
+          <li><kbd>scroll</kbd> next place</li>
           <li><kbd>?</kbd> all keys</li>
         </ul>
       </div>
@@ -72,12 +80,15 @@ export class Hud {
         <div class="help__panel">
           <h3>Controls</h3>
           <dl>
+            <div><dt>wasd / arrows</dt><dd>on the surface: walk the road; hold shift to run</dd></div>
+            <div><dt>space</dt><dd>on the surface: jump</dd></div>
+            <div><dt>E / enter</dt><dd>on the surface: go into the place you are at</dd></div>
             <div><dt>click</dt><dd>fly into a panel or marker; again to go deeper</dd></div>
             <div><dt>scroll</dt><dd>along the route: surface &rarr; who &rarr; 1&ndash;6 &rarr; reach</dd></div>
             <div><dt>pinch</dt><dd>descend or ascend one stratum, fitted</dd></div>
             <div><dt>enter</dt><dd>next: who &rarr; 1&ndash;6 &rarr; reach &rarr; surface</dd></div>
             <div><dt>shift + enter</dt><dd>previous</dd></div>
-            <div><dt>&larr; / &rarr;</dt><dd>previous / next</dd></div>
+            <div><dt>&larr; / &rarr;</dt><dd>below the surface: previous / next</dd></div>
             <div><dt>&darr; / space</dt><dd>descend one stratum</dd></div>
             <div><dt>&uarr; / esc</dt><dd>ascend one stratum</dd></div>
             <div><dt>1 &ndash; 6</dt><dd>jump to a system</dd></div>
@@ -95,6 +106,8 @@ export class Hud {
     this.readFov = q(root, '.r-fov');
     this.crumbs = q(root, '.crumbs');
     this.help = q(root, '.help');
+    this.lamps = q(root, '.t-lamps');
+    this.embers = q(root, '.t-embers');
 
     this.buildTicks(q(root, '.meter__ticks'));
 
@@ -134,6 +147,7 @@ export class Hud {
     const key = path.map((n) => n.id).join('/');
     if (key === this.lastPath) return;
     this.lastPath = key;
+    this.root.classList.toggle('is-below', focus.depth > 0);
 
     this.crumbs.innerHTML = path
       .slice(1)
@@ -147,6 +161,12 @@ export class Hud {
         }</em>${name}</button>`;
       })
       .join('');
+  }
+
+  /** Lamps lit and embers found on the road. */
+  tally(lamps: number, lampsOf: number, embers: number, embersOf: number): void {
+    this.lamps.textContent = `${lamps}/${lampsOf}`;
+    this.embers.textContent = `${embers}/${embersOf}`;
   }
 
   toggleHelp(force?: boolean): void {

@@ -28,7 +28,7 @@ reading of the same work for anyone who would rather scroll.
 
 <br />
 
-<img src="docs/screens/surface.webp" alt="The Design view: the name at the centre of a night surface, six systems placed around it as red markers, a moonlit ridge along the bottom" width="100%" />
+<img src="docs/screens/surface.webp" alt="The Design view: the name at the centre of a pixel-art night, eight floating islands around it joined by a curving road of stepping stones, a lantern-bearer standing at the first" width="100%" />
 
 </div>
 
@@ -39,12 +39,12 @@ reading of the same work for anyone who would rather scroll.
 | | |
 |---|---|
 | **What it is** | A personal portfolio for six pieces of work (five systems and a gallery of websites), told twice from one source of truth. |
-| **Design view** | A night-sky surface you fly through. Each project descends five strata: name, plate, case file, mechanism, source. |
+| **Design view** | A pixel-art overworld you walk and fly through: eight floating islands on one curving road. Each project descends five strata: name, plate, case file, mechanism, source. |
 | **Content view** | A light, editorial one-page site with scroll-driven motion, built in React. |
 | **Front door** | A pixel-art lantern-bearer on a lake who asks your name, remembers it, and asks how you want to see the work. |
 | **Stack** | TypeScript (strict), Vite, hand-written WebGL and canvas for the Design view; React 19 and GSAP for the Content view. |
 | **Art** | Every sprite is an Aseprite file in `art/`, rigged and baked by scripts in `tools/`. |
-| **Size** | The Design view ships about 49 kB gzipped (JS and CSS). The Content view is a separate chunk that only its readers download. |
+| **Size** | The Design view ships about 60 kB gzipped (JS and CSS). The Content view is a separate chunk that only its readers download. |
 
 ---
 
@@ -112,16 +112,18 @@ flowchart LR
 
 <table>
   <tr>
-    <td width="50%"><img src="docs/screens/surface.webp" alt="The surface: the name at the centre, six system markers in a ring" /></td>
+    <td width="50%"><img src="docs/screens/surface.webp" alt="The surface: the name at the centre, eight islands on a road around it" /></td>
     <td width="50%"><img src="docs/screens/study.webp" alt="A case file: the problem, the decision and what happened, with a specification table" /></td>
   </tr>
 </table>
 
-The whole site is one plane. Far out you see the six systems in a ring around the name; zoom into one
-and it unfolds into deeper strata, each one `ZOOM_STEP` (6x) smaller than its parent:
+The whole site is one plane. Far out it is a small overworld: eight floating islands around the name,
+one landmark for each place, joined by a curving road of stepping stones. The lantern-bearer from the
+gate walks that road. Every stone he steps on stays lit, and so does the lamp at every island he
+reaches; embers hang along the way, some high enough to need a jump. Zoom into an island and it unfolds into deeper strata, each one `ZOOM_STEP` (6x) smaller than its parent:
 
 ```
-root          I    the surface: the name, the line, the ring of systems
+root          I    the surface: the name, the line, the islands and the road
 └ project     II   the plate: name, one line, stack, status
   └ study     III  the case file: problem, decision, outcome, numbers
     └ mechanism IV how one part actually works, as staged steps
@@ -132,11 +134,15 @@ root          I    the surface: the name, the line, the ring of systems
 
 | Input | Does |
 |---|---|
-| Click a panel or marker | Fly into it; click the panel you are on to go one stratum deeper |
+| `WASD` or arrows, on the surface | Walk the road, round every bend; hold `Shift` to run |
+| `Space`, on the surface | Jump |
+| `E` or `Enter`, at an island | Go in |
+| Click the road | Walk there |
+| Click an island or panel | He walks there and the camera follows him in; click the panel you are on to go one stratum deeper |
 | Scroll / swipe | Along the route, one page per gesture: surface, who, 1 to 6, reach |
 | Pinch | Descend or ascend one stratum, settling onto a fitted frame |
-| `Enter` / `Shift+Enter`, `←` / `→` | Next / previous on the tour |
-| `↓` `Space` `+` | Descend one stratum |
+| `Enter` / `Shift+Enter`, `←` / `→`, below the surface | Next / previous on the tour |
+| `↓` `Space`, below the surface; `+` anywhere | Descend one stratum |
 | `↑` `Esc` `-` | Ascend one stratum |
 | `1` to `6` | Jump to a system |
 | `0` | Return to the surface |
@@ -193,7 +199,11 @@ Every moving thing on the site, what it is built with, and where to find it.
 |---|---|---|
 | The gate | Sprite frames on a cell grid, a smooth light overlay, the gate halves parting and dissolving onto the world | `src/intro/gate.ts` |
 | The night | Dithered sky, moon, ridges and a mirrored lake, composed once per layout; only stars and shimmer redraw | `src/intro/night.ts` |
-| The horizon | The intro's night carried into the surface, sinking and fading within half a stratum of descent | `src/layers/horizon.ts` |
+| The overworld | Islands, stones, embers and particles on one low-resolution canvas inside the world, its cell sized to land on whole screen pixels at rest | `src/layers/overworld.ts` |
+| The road | A closed centripetal Catmull-Rom curve measured by distance, so the pace is even round every bend | `src/world/road.ts` |
+| The walk | Speed along the road with acceleration, a jump, and an eight-frame stride advanced by distance covered, in three directions | `src/world/walker.ts` |
+| Living landmarks | Lightning on the storm gate's rod, the lighthouse beam, bees, chimney smoke, the portal's motes | `src/layers/overworld.ts` |
+| The horizon | The intro's night carried into the surface, drawing nearer and dimming behind the plates | `src/layers/horizon.ts` |
 | The dragon | Four baked flight sets (flap, climb, glide, dive) picked to fit each pass; it banks, dives and narrows edge-on in turns | `src/layers/dragon.ts` |
 | Fire on the I | A four-frame 11x17 sprite at its native 10 fps, anchored to the glyph's ink by measurement | `src/fx/flame.ts` |
 | Plate decay | Seeded pixel-art veins and cracks along each plate's border; missing pixels cut real holes through a mask | `src/world/decay.ts` |
@@ -203,7 +213,7 @@ Every moving thing on the site, what it is built with, and where to find it.
 | Magnetic buttons, spotlight cards, marquees | Pointer-following transforms, a radial light under the pointer, seamless looping rows | `src/content/bits/` |
 
 All of it respects `prefers-reduced-motion`: flights become crossfades, the gate becomes a still card,
-scroll effects are not set up at all, and anything that was hidden for an entrance is simply shown.
+scroll effects are not set up at all, the islands hold still, and anything that was hidden for an entrance is simply shown.
 
 ---
 
@@ -217,8 +227,8 @@ flowchart TD
   Main --> Gate[src/intro<br/>gate, night, ask, visitor]
   Gate -->|picked Content| Content
   Main --> Core[src/core<br/>camera, input]
-  Main --> Layers[src/layers<br/>field, horizon, dragon, route, hud]
-  Main --> World[src/world<br/>build, decay, render]
+  Main --> Layers[src/layers<br/>field, horizon, dragon, overworld, route, hud]
+  Main --> World[src/world<br/>build, road, walker, decay, render]
   Data[(src/world/content.ts<br/>single source of truth)] --> World
   Data --> Shape[src/content/data.ts] --> Content
 ```
@@ -228,10 +238,11 @@ flowchart TD
 
 ```
 .
-├── art/                 Aseprite sources: wanderer, night, dragon, samurai
+├── art/                 Aseprite sources: places, bearer, wanderer, night, dragon, samurai
 ├── tools/               Rigs and build scripts that bake the sprites
 │   ├── dragon/          skeleton rig + bake (Node)
 │   ├── night/           ridges and moon painter (Aseprite Lua)
+│   ├── overworld/       islands, landmarks and the walking bearer (Node)
 │   ├── samurai/         IK rig + Aseprite assembly
 │   └── wanderer/        animation export (Aseprite Lua)
 ├── public/              fonts, favicons, the fire sprite, site screenshots
@@ -241,8 +252,8 @@ flowchart TD
     ├── experience.ts    the Design / Content choice and its routing
     ├── main.ts          the Design view: wiring, route, gestures to camera
     ├── core/            camera (cx, cy, log z), input intent
-    ├── layers/          WebGL star field, horizon, dragon, route bar, HUD
-    ├── world/           the content tree, plate builder, decay, highlighter
+    ├── layers/          WebGL star field, horizon, dragon, overworld, route bar, HUD
+    ├── world/           the content tree, plate builder, road, walker, decay, highlighter
     ├── intro/           the gate, its night, the name cloud, remembered name
     ├── fx/              the fire on the I, chroma reveal
     ├── styles/          tokens and the Design view's CSS
@@ -312,8 +323,9 @@ flame on the letter at every zoom level.
 
 ## Design system
 
-**Palette.** Three colours, strictly rationed: black ground, white content, red as the only signal.
-On the surface the stars, vignette and grain never touch red, so every red mark is content. Two reds
+**Palette.** The interface keeps to night blue, white content and red as the signal, with lamp amber
+for what has been visited. Colour belongs to the places: the overworld's sprites share one 32-ink
+palette (`tools/overworld/grid.ts`), so every island sits under the same night. Two reds
 exist for contrast: `#d71935` for marks and rules, a lighter red for anything set at label size. The
 Content view inverts the ground to paper (`#f3f2ef`) and ink (`#121212`) with the same red.
 
@@ -322,8 +334,9 @@ Content view inverts the ground to paper (`#f3f2ef`) and ink (`#121212`) with th
 | Face | Job |
 |---|---|
 | **Candy Inc** | The name and headings without digits or punctuation (self-hosted, preloaded) |
-| **Instrument Serif** | Italic emphasis lines, headings in the Content view, the `01` to `06` indices |
-| **IBM Plex Mono** | Labels, code, the HUD, everything technical |
+| **Instrument Serif** | Italic emphasis lines, headings in the Content view |
+| **Silkscreen** | Pixel labels: the gate, the HUD, island names, tags and stamps in the Design view |
+| **IBM Plex Mono** | Reading text and code in the Design view, everything technical in the Content view |
 | **Instrument Sans** | Body copy in the Content view |
 
 Candy Inc is a trial cut: its digits render as watermarked glyphs and most punctuation is missing, so it
@@ -374,6 +387,7 @@ The sprites are generated, not hand-placed. Each command needs Aseprite on `PATH
 | Command | Builds |
 |---|---|
 | `npm run art:wanderer` | The lantern-bearer's sheet and frame data from `art/wanderer.aseprite` |
+| `npm run art:overworld` | The eight islands and the walking lantern-bearer, from the painters in `tools/overworld` |
 | `npm run art:night` | The ridges and moon from the night painter |
 | `npm run art:dragon` | The dragon's four flight sets from its skeleton rig |
 | `npm run art:samurai` | The samurai from its IK rig (an earlier intro, kept in `src/intro/katana.ts` but not wired in) |

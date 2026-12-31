@@ -106,9 +106,12 @@ Delete the draft stamp — one line in `src/layers/hud.ts`:
 Add or delete a `kind: 'project'` entry under `root.children`. Then:
 
 - renumber the `index` fields,
-- give it an `at` that does not collide with its neighbours on the surface,
+- give it an `at` that does not collide with its neighbours on the surface, and a
+  `via` if the road needs to bend on its way to the next place,
+- draw its island: add its `id` and a painter to `PLACES` in
+  `tools/overworld/places.ts`, then run `npm run art:overworld`,
 - keyboard shortcuts `1`–`6` map to projects in tree order, so if you go past
   six, widen the range in `src/core/input.ts` (`n >= 1 && n <= 6`).
 
-Nothing else needs to change. The camera, the level-of-detail system and the
+Nothing else needs to change. The road, the camera, the level-of-detail system and the
 URL routing all derive from the tree.

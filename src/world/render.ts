@@ -76,7 +76,7 @@ export function renderNode(spec: NodeSpec): string {
           <h1 class="root__title">${esc(spec.title ?? '')}</h1>
           <div class="root__rule"><i></i></div>
           <p class="root__sub">${esc(spec.sub ?? '')}</p>
-          <p class="root__hint">Six systems on this plane. Zoom into any of them.</p>
+          <p class="root__hint">Eight places on one road. Go into any of them.</p>
         </div>`;
 
     case 'project':

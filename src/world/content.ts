@@ -38,16 +38,19 @@ export const WORLD: NodeSpec = {
   size: [1800, 1000],
   title: 'ABHISHEK',
   sub: 'Full-stack development · DevOps · system reliability',
-  // The surface reads as one route in a loose ring round the name, clockwise
-  // from who on the left, through I-VI, to reach at the lower left. The ring
-  // is deliberately uneven, but every marker keeps clear of the title block
-  // (roughly x ±520, y ±235 here). Scrolling travels it in that order (see the
-  // rail in main.ts).
+  // The surface reads as one road in a loose ring round the name, clockwise
+  // from who on the left, through I-VI, to reach at the lower left, and home
+  // again. Each place is a floating island drawn round its `at`, about 135
+  // either side, 210 above and 100 below, and all of them keep clear of the
+  // title block (roughly x ±410, y ±215 here). `via` bends the road on to the
+  // next place; it should leave an island to one side and arrive from one.
+  // Scrolling travels it in that order (see the rail in main.ts).
   children: [
     {
       id: 'neopass',
       kind: 'project',
-      at: [-330, -370],
+      at: [-350, -375],
+      via: [[-130, -345]],
       size: [1120, 640],
       portal: 'I · ENTROPY_CHAOS',
       index: '01',
@@ -63,7 +66,7 @@ export const WORLD: NodeSpec = {
         {
           id: 'neopass-study',
           kind: 'study',
-          at: [320, -130],
+          at: [320, -152],
           size: [1320, 780],
           portal: 'CASE FILE',
           title: 'ENTROPY_CHAOS',
@@ -116,7 +119,8 @@ export const WORLD: NodeSpec = {
     {
       id: 'denox',
       kind: 'project',
-      at: [130, -405],
+      at: [110, -385],
+      via: [[300, -405], [400, -335]],
       size: [1120, 640],
       portal: 'II · DE-NOX',
       index: '02',
@@ -132,7 +136,7 @@ export const WORLD: NodeSpec = {
         {
           id: 'denox-study',
           kind: 'study',
-          at: [300, -120],
+          at: [320, -152],
           size: [1320, 780],
           portal: 'CASE FILE',
           title: 'DE-NOX',
@@ -185,7 +189,8 @@ export const WORLD: NodeSpec = {
     {
       id: 'gitrixhunt',
       kind: 'project',
-      at: [620, -350],
+      at: [610, -365],
+      via: [[790, -345], [835, -255], [740, -175], [590, -120], [515, -45], [560, 12]],
       size: [1120, 640],
       portal: 'III · GITRIXHUNT',
       index: '03',
@@ -201,7 +206,7 @@ export const WORLD: NodeSpec = {
         {
           id: 'gitrix-study',
           kind: 'study',
-          at: [300, -120],
+          at: [320, -152],
           size: [1320, 780],
           portal: 'CASE FILE',
           title: 'GITRIXHUNT',
@@ -267,7 +272,8 @@ export const WORLD: NodeSpec = {
     {
       id: 'skillwallet',
       kind: 'project',
-      at: [690, 40],
+      at: [715, 10],
+      via: [[870, 45], [865, 145], [755, 205], [690, 275], [690, 355]],
       size: [1120, 640],
       portal: 'IV · BIXBEE',
       index: '04',
@@ -283,7 +289,7 @@ export const WORLD: NodeSpec = {
         {
           id: 'skill-study',
           kind: 'study',
-          at: [300, -120],
+          at: [320, -152],
           size: [1320, 780],
           portal: 'CASE FILE',
           title: 'BIXBEE',
@@ -336,7 +342,8 @@ export const WORLD: NodeSpec = {
     {
       id: 'voidctf',
       kind: 'project',
-      at: [400, 360],
+      at: [500, 380],
+      via: [[290, 345], [150, 440]],
       size: [1120, 640],
       portal: 'V · SHANTIKUNJ LMS',
       index: '05',
@@ -352,7 +359,7 @@ export const WORLD: NodeSpec = {
         {
           id: 'void-study',
           kind: 'study',
-          at: [300, -120],
+          at: [320, -152],
           size: [1320, 780],
           portal: 'CASE FILE',
           title: 'SHANTIKUNJ LMS',
@@ -405,7 +412,8 @@ export const WORLD: NodeSpec = {
     {
       id: 'owlsec',
       kind: 'project',
-      at: [-120, 400],
+      at: [-90, 425],
+      via: [[-290, 440], [-385, 375], [-405, 295]],
       size: [1120, 640],
       portal: 'VI · WEBSITES',
       index: '06',
@@ -421,7 +429,7 @@ export const WORLD: NodeSpec = {
         {
           id: 'owlsec-showcase',
           kind: 'gallery',
-          at: [300, -120],
+          at: [320, -152],
           size: [1320, 780],
           portal: 'SHOWCASE',
           title: 'WEBSITES',
@@ -505,7 +513,8 @@ export const WORLD: NodeSpec = {
     {
       id: 'about',
       kind: 'about',
-      at: [-640, -170],
+      at: [-670, -150],
+      via: [[-520, -165], [-475, -245], [-560, -320], [-520, -385]],
       size: [1160, 760],
       portal: 'WHO',
       title: 'Abhishek Kumar',
@@ -530,7 +539,8 @@ export const WORLD: NodeSpec = {
     {
       id: 'contact',
       kind: 'contact',
-      at: [-560, 300],
+      at: [-590, 275],
+      via: [[-770, 265], [-830, 185], [-775, 90], [-835, 0], [-865, -95], [-815, -152]],
       size: [1040, 680],
       portal: 'REACH',
       title: 'Open channels',

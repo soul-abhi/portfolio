@@ -58,6 +58,11 @@ export interface NodeSpec {
   portal?: string;
   /** Overrides the kind's default header label on the plate and in the depth trail. */
   label?: string;
+  /**
+   * Bends in the road from this place to the next one on the route, in the
+   * same units as `at`. The road runs smoothly through each of them.
+   */
+  via?: [number, number][];
   children?: NodeSpec[];
 
   title?: string;

@@ -5,12 +5,12 @@ import { ZOOM_STEP } from '../world/types';
 
 /**
  * The hero's ground: the intro's night carried on into the site - the moonlit
- * ridges, the ruined tower, the lake and the moon's path on it - along the
- * bottom of the surface, under the star field's sky.
+ * ridges, the ruined tower, the lake and the moon's path on it, under the same
+ * dithered sky.
  *
- * It belongs to the surface only. It is screen-fixed, not part of the world,
- * and as the camera descends past the surface it sinks and fades within half
- * a stratum, so the deeper strata keep their plain black ground.
+ * It is screen-fixed, not part of the world. As the camera descends past the
+ * surface it draws nearer and dims within half a stratum, so the plates below sit
+ * against a quieter version of the same night rather than on plain black.
  *
  * Drawn on a cell grid like the intro, one cell per art pixel, at the same
  * pixel scale the intro picks for the viewport.
@@ -21,6 +21,8 @@ const HORIZON = 0.73;
 const STRENGTH = 0.82;
 /** Log-zoom over which it fades once the camera dives past the surface. */
 const FADE = Math.log(ZOOM_STEP) * 0.5;
+/** How much of it stays behind the plates, as a share of full strength. */
+const BELOW = 0.42;
 
 export class Horizon {
   private ctx: CanvasRenderingContext2D;
@@ -35,7 +37,7 @@ export class Horizon {
     private still: boolean,
   ) {
     // The land drifts past like the view from a train, unless motion is reduced.
-    this.night = new Night({ sky: false, moon: [0.8, 0.34], drift: !still });
+    this.night = new Night({ sky: true, moon: [0.655, 0.1], drift: !still });
     const ctx = canvas.getContext('2d');
     if (!ctx) throw new Error('horizon: no 2d context');
     this.ctx = ctx;
@@ -49,9 +51,9 @@ export class Horizon {
     this.canvas.height = this.rows;
     this.canvas.style.width = `${this.cols * q}px`;
     this.canvas.style.height = `${this.rows * q}px`;
-    // Clear of the markers: left of the title between the two rows, or up in
-    // the corner on a narrow screen, where the title fills the middle.
-    this.night.setMoon(w < 760 ? [0.82, 0.15] : [0.17, 0.62]);
+    // Clear of the islands: high between the second and third, or up in the
+    // corner on a narrow screen, where the title fills the middle.
+    this.night.setMoon(w < 760 ? [0.82, 0.15] : [0.655, 0.1]);
     this.night.layout(this.cols, this.rows, Math.round(this.rows * HORIZON));
     this.shown = -1;
   }
@@ -59,10 +61,10 @@ export class Horizon {
   /** `rootZ` is the camera's z when it is settled on the surface. */
   draw(cam: Camera, t: number, rootZ: number): void {
     const d = Math.max(0, cam.z - rootZ) / FADE;
-    const a = (1 - smooth(d)) * STRENGTH;
+    const a = (1 - smooth(d) * (1 - BELOW)) * STRENGTH;
     if (a !== this.shown) {
       this.canvas.style.opacity = a.toFixed(3);
-      this.canvas.style.transform = `translate3d(0, ${(smooth(d) * 6).toFixed(2)}vh, 0)`;
+      this.canvas.style.transform = `scale(${(1 + smooth(d) * 0.08).toFixed(4)})`;
       this.shown = a;
     }
     if (a <= 0.001) return;

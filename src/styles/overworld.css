@@ -1,0 +1,539 @@
+/*
+ * The overworld's own look: the island canvas on the surface, and the pixel
+ * dress the rest of the Design view shares with it - framed plates, keycaps,
+ * name plates. Loaded after nodes.css and hud.css, which own the layout.
+ *
+ * A pixel corner here is always the same trick: an edge drawn on each side by
+ * an offset shadow, leaving the four corner pixels out.
+ */
+:root {
+  --pixel: 'Silkscreen', 'IBM Plex Mono', ui-monospace, monospace;
+  /* The overworld's night, from tools/overworld/grid.ts. */
+  --night-0: #070a14;
+  --night-1: #0d1322;
+  --night-2: #1b263d;
+  --night-3: #2b3a5a;
+  --night-4: #455a82;
+  --night-5: #7087ad;
+  --night-6: #a9bdd8;
+  --lamp: #ffc45a;
+}
+
+/* --- the surface ----------------------------------------------------------- */
+
+.overworld {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  image-rendering: crisp-edges;
+  image-rendering: pixelated;
+}
+.node--root > .root {
+  position: relative;
+  /* A touch above centre, clear of the callout at the place below it. */
+  padding-bottom: 1.5cqw;
+  pointer-events: none;
+}
+.root__eyebrow {
+  font-family: var(--pixel);
+  font-size: 0.85cqw;
+  letter-spacing: 0.08em;
+  color: var(--night-6);
+}
+.root__hint {
+  font-family: var(--pixel);
+  letter-spacing: 0.12em;
+  color: var(--night-6);
+}
+
+/* Each place is a real button laid over its island; the island is the mark. */
+.node--root .portal {
+  display: block;
+  width: calc(var(--cell, 3.3px) * 82);
+  height: calc(var(--cell, 3.3px) * 92);
+  transform: translate(-50%, -67%);
+  transition: none;
+}
+.node--root .portal__mark {
+  display: none;
+}
+.node--root .portal__cap,
+.node--root .portal--about .portal__cap,
+.node--root .portal--contact .portal__cap {
+  --u: 2.6px;
+  position: absolute;
+  left: 50%;
+  bottom: calc(var(--u) * -4);
+  transform: translateX(-50%);
+  padding: 5px 13px 7px;
+  background: var(--night-1);
+  box-shadow:
+    0 calc(var(--u) * -1) 0 var(--night-4),
+    0 var(--u) 0 var(--night-2),
+    calc(var(--u) * -1) 0 0 var(--night-3),
+    var(--u) 0 0 var(--night-3);
+  font-family: var(--pixel);
+  font-size: 17px;
+  line-height: 1.1;
+  letter-spacing: 0.06em;
+  color: #fff;
+  text-shadow: none;
+  transition:
+    background-color 160ms ease,
+    transform 220ms var(--ease-out);
+}
+.node--root .portal:hover .portal__cap,
+.node--root .portal:focus-visible .portal__cap {
+  background: var(--red);
+  transform: translate(-50%, 4px);
+}
+.node--root .portal:active .portal__cap {
+  transform: translate(-50%, 8px);
+}
+.node--root .portal:focus-visible {
+  outline: none;
+}
+.node--root .portal:focus-visible .portal__cap {
+  outline: 3px solid #fff;
+  outline-offset: 5px;
+}
+
+/* What E does, over his head while he stands at a place. */
+.callout {
+  position: absolute;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 7px 12px 8px 8px;
+  background: #e6eefa;
+  box-shadow:
+    0 -3px 0 #e6eefa,
+    0 3px 0 var(--night-6),
+    -3px 0 0 #e6eefa,
+    3px 0 0 var(--night-6);
+  font-family: var(--pixel);
+  font-size: 17px;
+  line-height: 1;
+  white-space: nowrap;
+  color: var(--night-0);
+  pointer-events: none;
+  opacity: 0;
+  transform: translate(-50%, calc(-100% + 8px));
+  transition:
+    opacity 120ms ease,
+    transform 260ms var(--ease-out);
+}
+.callout.is-shown {
+  opacity: 1;
+  transform: translate(-50%, -100%);
+}
+.callout::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: calc(100% + 3px);
+  width: 9px;
+  height: 3px;
+  margin-left: -5px;
+  background: var(--night-6);
+}
+.callout::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: calc(100% + 6px);
+  width: 3px;
+  height: 3px;
+  margin-left: -2px;
+  background: var(--night-6);
+}
+.callout kbd {
+  padding: 3px 7px 5px;
+  background: var(--red);
+  box-shadow: inset 0 -3px 0 #8e1530;
+  font: inherit;
+  color: #fff;
+}
+
+/* --- plates ---------------------------------------------------------------- */
+
+.plate {
+  --frame: 12px;
+  border: var(--frame) solid transparent;
+  border-image: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='12' shape-rendering='crispEdges'><rect x='1' y='1' width='10' height='10' fill='%230d1322'/><rect x='2' y='0' width='8' height='1' fill='%2305070d'/><rect x='2' y='11' width='8' height='1' fill='%2305070d'/><rect x='0' y='2' width='1' height='8' fill='%2305070d'/><rect x='11' y='2' width='1' height='8' fill='%2305070d'/><rect x='1' y='1' width='1' height='1' fill='%2305070d'/><rect x='1' y='10' width='1' height='1' fill='%2305070d'/><rect x='10' y='1' width='1' height='1' fill='%2305070d'/><rect x='10' y='10' width='1' height='1' fill='%2305070d'/><rect x='2' y='1' width='8' height='1' fill='%237087ad'/><rect x='1' y='2' width='1' height='8' fill='%23455a82'/><rect x='10' y='2' width='1' height='8' fill='%232b3a5a'/><rect x='2' y='10' width='8' height='1' fill='%232b3a5a'/><rect x='2' y='2' width='1' height='1' fill='%23d71935'/><rect x='2' y='9' width='1' height='1' fill='%23d71935'/><rect x='9' y='2' width='1' height='1' fill='%23d71935'/><rect x='9' y='9' width='1' height='1' fill='%23d71935'/></svg>") 4 / var(--frame) stretch;
+  padding: calc(4.6cqw - var(--frame)) calc(5cqw - var(--frame));
+  background: linear-gradient(180deg, rgba(16, 23, 40, 0.97), rgba(8, 11, 21, 0.98)) padding-box;
+  box-shadow: none;
+}
+/* The code runs edge to edge, and set close enough that all of it shows. */
+.plate--source {
+  padding: 0;
+}
+.plate--source .src__head {
+  padding-block: 1.4cqw;
+}
+.plate--source .src__body {
+  padding-block: 1.3cqw;
+}
+.plate--source .src__code {
+  line-height: 1.5;
+  tab-size: 4;
+}
+/* The frame carries its own corners. */
+.plate .tick {
+  display: none;
+}
+/* Decay is drawn for the whole plate, frame included, as its mask is. */
+.plate .decay {
+  inset: calc(var(--frame) * -1);
+  width: calc(100% + var(--frame) * 2);
+  height: calc(100% + var(--frame) * 2);
+}
+
+.plate__head,
+.plate__head .stamp,
+.plate__head .idx,
+.chips li,
+.spec dt,
+.sec__n,
+.stage__n,
+.study__side h4,
+.node:not(.node--root) .portal__cap {
+  font-family: var(--pixel);
+  letter-spacing: 0.08em;
+}
+.plate__head .idx {
+  font-size: 2.9cqw;
+  letter-spacing: -0.04em;
+}
+.plate__kind {
+  border-bottom: 0;
+  color: var(--night-6);
+}
+.plate__head .stamp {
+  padding: 0.45cqw 1cqw 0.6cqw;
+  border: 0;
+  background: var(--red);
+  box-shadow:
+    0 -0.22cqw 0 var(--red),
+    0 0.22cqw 0 #8e1530,
+    -0.22cqw 0 0 var(--red),
+    0.22cqw 0 0 #8e1530;
+  color: #fff;
+  text-shadow: none;
+  transform: none;
+}
+.plate__head .stamp--ghost {
+  background: var(--night-2);
+  box-shadow:
+    0 -0.22cqw 0 var(--night-3),
+    0 0.22cqw 0 var(--night-0),
+    -0.22cqw 0 0 var(--night-3),
+    0.22cqw 0 0 var(--night-0);
+}
+/* A rule made of pixels, thinning out. */
+.hr {
+  height: 0.27cqw;
+  background:
+    linear-gradient(90deg, transparent 0 40%, rgba(13, 19, 34, 0.9)),
+    repeating-linear-gradient(90deg, var(--red) 0 0.8cqw, transparent 0.8cqw 1.07cqw);
+}
+.chips {
+  gap: 0.95cqw;
+  padding: 0.2cqw;
+}
+.chips li {
+  padding: 0.4cqw 0.8cqw 0.55cqw;
+  border: 0;
+  background: var(--night-2);
+  box-shadow:
+    0 -0.2cqw 0 var(--night-3),
+    0 0.2cqw 0 var(--night-0),
+    -0.2cqw 0 0 var(--night-3),
+    0.2cqw 0 0 var(--night-0);
+  text-shadow: none;
+}
+.spec > div::after {
+  height: 0.2cqw;
+  background: repeating-linear-gradient(90deg, var(--night-3) 0 0.2cqw, transparent 0.2cqw 0.8cqw);
+}
+.shot {
+  border: 0;
+  box-shadow: 0 0 0 0.22cqw var(--night-3);
+}
+
+/* --- hud ------------------------------------------------------------------- */
+
+.hud__tl {
+  background: rgba(13, 19, 34, 0.86);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  border: 0;
+  border-radius: 0;
+  box-shadow:
+    0 -2px 0 var(--night-4),
+    0 2px 0 var(--night-2),
+    -2px 0 0 var(--night-3),
+    2px 0 0 var(--night-3);
+}
+.mark__pfp {
+  border: 0;
+  border-radius: 0;
+  box-shadow:
+    0 -2px 0 var(--red),
+    0 2px 0 var(--red),
+    -2px 0 0 var(--red),
+    2px 0 0 var(--red);
+}
+.mark__text {
+  font-family: var(--pixel);
+  font-size: 14px;
+  letter-spacing: 0.12em;
+}
+.crumbs {
+  border-left: 2px solid var(--night-3);
+}
+.crumbs button::before {
+  height: 2px;
+  background: var(--red);
+}
+.crumbs button em {
+  font-family: var(--pixel);
+  letter-spacing: 0.08em;
+}
+.crumbs button:hover span {
+  color: var(--lamp);
+}
+.crumbs button:focus-visible,
+.mark:focus-visible,
+.help__close:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 4px;
+}
+
+.hud__tr {
+  top: 18px;
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+.draft {
+  font-family: var(--pixel);
+  letter-spacing: 0.08em;
+  transform: none;
+  border: 0;
+  padding: 9px 12px 10px;
+  line-height: 14px;
+  background: rgba(13, 19, 34, 0.86);
+  box-shadow:
+    0 -2px 0 var(--red-dim),
+    0 2px 0 var(--red-dim),
+    -2px 0 0 var(--red-dim),
+    2px 0 0 var(--red-dim);
+}
+.tally {
+  display: flex;
+  gap: 18px;
+  padding: 9px 14px 10px;
+  background: rgba(13, 19, 34, 0.86);
+  box-shadow:
+    0 -2px 0 var(--night-4),
+    0 2px 0 var(--night-2),
+    -2px 0 0 var(--night-3),
+    2px 0 0 var(--night-3);
+  font-family: var(--pixel);
+  font-size: 12px;
+  line-height: 14px;
+}
+.tally__item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.tally__k {
+  color: var(--night-6);
+}
+.tally b {
+  min-width: 3.4ch;
+  font-weight: 400;
+  text-align: right;
+  color: #fff;
+}
+/* Two small marks drawn from shadow cells, 2px to the pixel. */
+.tally__lamp,
+.tally__ember {
+  width: 2px;
+  height: 2px;
+  margin: 0 6px;
+}
+.tally__lamp {
+  background: #fff0b8;
+  box-shadow:
+    -2px -6px var(--night-5), 0 -6px var(--night-6), 2px -6px var(--night-5),
+    -4px -4px var(--night-5), -2px -4px #f08a2c, 0 -4px var(--lamp), 2px -4px #f08a2c, 4px -4px var(--night-5),
+    -4px -2px var(--night-5), -2px -2px var(--lamp), 0 -2px #fff0b8, 2px -2px var(--lamp), 4px -2px var(--night-5),
+    -4px 0 var(--night-5), -2px 0 var(--lamp), 2px 0 var(--lamp), 4px 0 var(--night-5),
+    -4px 2px var(--night-5), -2px 2px #f08a2c, 0 2px var(--lamp), 2px 2px #f08a2c, 4px 2px var(--night-5),
+    -2px 4px var(--night-5), 0 4px var(--night-6), 2px 4px var(--night-5);
+}
+.tally__ember {
+  background: #fff0b8;
+  box-shadow:
+    0 -6px var(--red-soft),
+    0 -4px var(--red-soft), 2px -4px var(--red),
+    -2px -2px var(--red), 0 -2px #f08a2c, 2px -2px var(--red),
+    -4px 0 var(--red), -2px 0 #f08a2c, 2px 0 #f08a2c, 4px 0 var(--red),
+    -4px 2px var(--red), -2px 2px #f08a2c, 0 2px #fff0b8, 2px 2px #f08a2c, 4px 2px var(--red),
+    -2px 4px var(--red), 0 4px var(--red), 2px 4px var(--red);
+}
+
+.meter__title,
+.meter__ticks .tk em,
+.meter__stratum,
+.legend li,
+.legend kbd,
+.readout em,
+.readout span,
+.route {
+  font-family: var(--pixel);
+  letter-spacing: 0.06em;
+}
+.meter__title {
+  position: absolute;
+  right: -6px;
+  bottom: calc(100% + 14px);
+  writing-mode: horizontal-tb;
+  color: var(--night-6);
+}
+.meter__track {
+  width: 2px;
+  background: var(--night-3);
+}
+.meter__ticks .tk i,
+.meter__needle i {
+  height: 2px;
+}
+.meter__ticks .tk i {
+  background: var(--night-4);
+}
+.meter__ticks .tk em {
+  color: var(--night-6);
+}
+.meter__needle i {
+  height: 4px;
+  box-shadow: none;
+}
+
+.legend li {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 11px;
+  color: var(--night-6);
+}
+.legend kbd {
+  margin: 0;
+  padding: 2px 6px 5px;
+  border: 0;
+  background: var(--night-2);
+  box-shadow:
+    inset 0 -3px 0 var(--night-0),
+    0 -2px 0 var(--night-4),
+    0 2px 0 var(--night-3),
+    -2px 0 0 var(--night-3),
+    2px 0 0 var(--night-3);
+  font-size: 11px;
+  line-height: 12px;
+  color: #fff;
+  text-shadow: none;
+}
+.legend kbd + kbd {
+  margin-left: 2px;
+}
+.legend {
+  gap: 11px;
+}
+.legend li kbd:last-of-type {
+  margin-right: 8px;
+}
+#hud:not(.is-below) .legend .below,
+#hud.is-below .legend .on-surface {
+  display: none;
+}
+
+.route__track::before,
+.route__fill {
+  height: 2px;
+  margin-top: -1px;
+}
+.route__track::before {
+  background: var(--night-3);
+}
+.route__tick {
+  width: 8px;
+  height: 8px;
+  border: 2px solid var(--night-4);
+  transform: none;
+}
+.route__tick.is-on {
+  border-color: var(--lamp);
+  background: var(--lamp);
+}
+.route__fill {
+  background: var(--lamp);
+}
+.route {
+  font-size: 11px;
+}
+
+.help {
+  background: rgba(7, 10, 20, 0.88);
+}
+.help__panel {
+  border: 12px solid transparent;
+  border-image: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='12' shape-rendering='crispEdges'><rect x='1' y='1' width='10' height='10' fill='%230d1322'/><rect x='2' y='0' width='8' height='1' fill='%2305070d'/><rect x='2' y='11' width='8' height='1' fill='%2305070d'/><rect x='0' y='2' width='1' height='8' fill='%2305070d'/><rect x='11' y='2' width='1' height='8' fill='%2305070d'/><rect x='1' y='1' width='1' height='1' fill='%2305070d'/><rect x='1' y='10' width='1' height='1' fill='%2305070d'/><rect x='10' y='1' width='1' height='1' fill='%2305070d'/><rect x='10' y='10' width='1' height='1' fill='%2305070d'/><rect x='2' y='1' width='8' height='1' fill='%237087ad'/><rect x='1' y='2' width='1' height='8' fill='%23455a82'/><rect x='10' y='2' width='1' height='8' fill='%232b3a5a'/><rect x='2' y='10' width='8' height='1' fill='%232b3a5a'/><rect x='2' y='2' width='1' height='1' fill='%23d71935'/><rect x='2' y='9' width='1' height='1' fill='%23d71935'/><rect x='9' y='2' width='1' height='1' fill='%23d71935'/><rect x='9' y='9' width='1' height='1' fill='%23d71935'/></svg>") 4 / 12px stretch;
+  background: var(--night-1) padding-box;
+  box-shadow: none;
+}
+.help__panel dt {
+  font-family: var(--pixel);
+  letter-spacing: 0.04em;
+}
+.help__panel dl > div {
+  border-top-color: var(--night-2);
+}
+.help__close {
+  padding: 9px 18px 12px;
+  border: 0;
+  background: var(--red);
+  box-shadow: inset 0 -4px 0 #8e1530;
+  font-family: var(--pixel);
+  letter-spacing: 0.06em;
+  color: #fff;
+  text-shadow: none;
+}
+.help__close:hover {
+  background: var(--red-soft);
+  color: #fff;
+}
+
+/* A short window: the islands close in on the title and the corner panels. */
+@media (max-height: 760px) {
+  .root__eyebrow {
+    visibility: hidden;
+  }
+  .tally__k {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .callout,
+  .callout.is-shown {
+    transition: opacity 120ms ease;
+    transform: translate(-50%, -100%);
+  }
+}

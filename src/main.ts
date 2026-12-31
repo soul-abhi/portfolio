@@ -2,11 +2,14 @@ import { Camera } from './core/camera';
 import { Input, isDiveMode } from './core/input';
 import { Field } from './layers/field';
 import { Horizon } from './layers/horizon';
+import { Overworld } from './layers/overworld';
 import { Route } from './layers/route';
 import { Hud } from './layers/hud';
 import { World, type Insets } from './world/build';
 import { WORLD } from './world/content';
+import { Road } from './world/road';
 import { ZOOM_STEP, type WorldNode } from './world/types';
+import { Walker } from './world/walker';
 
 import { Intro } from './intro/gate';
 import { saveExperience, storedExperience, type Experience } from './experience';
@@ -17,6 +20,7 @@ import './styles/tokens.css';
 import './styles/base.css';
 import './styles/nodes.css';
 import './styles/hud.css';
+import './styles/overworld.css';
 import './styles/intro.css';
 import './styles/gate.css';
 
@@ -82,7 +86,12 @@ const PEEK = 0.12;
 
 function settleOn(node: WorldNode, how: 'travel' | 'quick' | 'instant' = 'travel'): void {
   railStop();
+  walker.halt();
   current = node;
+  // Whatever page this is, he is standing at its island when the visitor
+  // comes back up; far from the surface nobody sees him get there.
+  const place = topLevel(node);
+  if (place && !overworldShown()) walker.place(road.stop(place.id));
   const f = frameFor(node);
   if (how === 'instant' || reduceMotion) cam.place(f.cx, f.cy, f.z);
   else if (how === 'quick') cam.flyTo(f.cx, f.cy, f.z, { minDuration: 0.36, maxDuration: 0.8 });
@@ -137,6 +146,47 @@ function topLevel(node: WorldNode): WorldNode | null {
   return n && n.parent === world.root ? n : null;
 }
 
+// ---- the road: the lantern-bearer walks between the places on the surface ----
+
+const road = new Road(TOUR);
+const walker = new Walker(road, (topLevel(entryNode) ?? TOUR[0]!).id);
+const overworld = new Overworld(
+  world.root.el,
+  road,
+  walker,
+  TOUR.map((n) => n.id),
+  reduceMotion,
+  {
+    onProgress: (lamps, lampsOf, embers, embersOf) => hud.tally(lamps, lampsOf, embers, embersOf),
+    onComplete: () => {
+      const hint = worldLayer.querySelector<HTMLElement>('.root__hint');
+      if (hint) hint.textContent = 'Every lamp is lit. Thank you for walking the road.';
+    },
+  },
+);
+/** Its pixels are sized for the camera at rest on the surface. */
+const layOverworld = () => overworld.layout(Math.exp(frameFor(world.root).z));
+layOverworld();
+
+function overworldShown(): boolean {
+  return world.root.alpha > 0.02;
+}
+
+/** The surface is settled and in charge of the keys. */
+function onSurface(): boolean {
+  return current === world.root && !rail && !cam.flying && !blocked();
+}
+
+/**
+ * Goes to a node the way the visitor should see it: from the surface he walks
+ * there first and the camera follows him in. Asking again skips the walk.
+ */
+function travelTo(node: WorldNode): void {
+  const place = topLevel(node);
+  if (!place || reduceMotion || walker.travelling || !onSurface()) return settleOn(node);
+  walker.goTo(road.stop(place.id), () => settleOn(node));
+}
+
 function tour(dir: 1 | -1): void {
   const top = topLevel(current);
   const i = top ? TOUR.indexOf(top) : -1;
@@ -144,7 +194,7 @@ function tour(dir: 1 | -1): void {
   if (dir > 0) next = i + 1 >= TOUR.length ? world.root : TOUR[i + 1]!;
   else if (i === -1) next = TOUR[TOUR.length - 1]!;
   else next = i === 0 ? world.root : TOUR[i - 1]!;
-  settleOn(next);
+  travelTo(next);
 }
 
 let focus: WorldNode = world.root;
@@ -228,8 +278,11 @@ const route = new Route(
 const PAGE_PX = 300;
 /** Spring stiffness: natural frequency, rad/s. Critically damped. */
 const OMEGA = 9.5;
-/** Path curvature: how far a flight pulls back to see where it is going. */
-const RHO = 1.25;
+/**
+ * Path curvature: how far a flight pulls back to see where it is going. High
+ * enough that the surface shows mid-flight, with him walking the road below.
+ */
+const RHO = 1.95;
 
 interface Rail {
   pos: number;
@@ -308,6 +361,9 @@ function onScroll(dy: number): void {
     const i = railIndexOf(current);
     rail = { pos: i, vel: 0, goal: i, from: i, committed: false, dir };
     cam.cancelFlight();
+    // Setting off from the surface: he makes his own way to the first stop.
+    walker.halt();
+    if (i === 0 && dir > 0) walker.goTo(road.stop(TOUR[0]!.id));
   } else if (rail.committed) {
     // A new gesture while still flying: carry on from where it is headed.
     rail.from = rail.goal;
@@ -370,9 +426,19 @@ function railStep(dt: number): void {
   const b = RAIL[i0 + 1]!;
   const at = zoomPath(frameFor(a), frameFor(b), p - i0);
   cam.place(at.cx, at.cy, at.z);
+  // Between two places he walks the road at the scroll's own pace.
+  if (i0 > 0) {
+    const from = road.stop(a.id);
+    walker.place(from + road.wrap(road.stop(b.id) - from) * glide(p - i0), dt);
+  }
   // The nearer page owns the view; the other stays drawn until the camera lands.
   current = p - i0 < 0.5 ? a : b;
   railOther = current === a ? b : a;
+}
+
+/** Lingers at both ends, so he is seen leaving one place and reaching the next. */
+function glide(u: number): number {
+  return u * u * (3 - 2 * u);
 }
 
 interface View {
@@ -468,7 +534,7 @@ const input = new Input(stage, cam, {
   onDescend: () => {
     if (blocked()) return;
     const next = diveTarget(current) ?? (current === world.root ? TOUR[0] : null);
-    if (next) settleOn(next);
+    if (next) travelTo(next);
   },
   onTour: (dir) => {
     if (blocked()) return;
@@ -477,12 +543,20 @@ const input = new Input(stage, cam, {
   },
   onJump: (n) => {
     const p = projects[n - 1];
-    if (p && !blocked()) settleOn(p);
+    if (p && !blocked()) travelTo(p);
   },
   onHome: () => {
     if (!blocked()) settleOn(world.root);
   },
   onHelp: () => hud.toggleHelp(),
+  canWalk: () => onSurface() && !hudLayer.querySelector('.help:not([hidden])'),
+  onJumpUp: () => walker.jump(),
+  onEnter: () => {
+    const here = overworld.here;
+    if (!here || walker.travelling) return false;
+    goto(here);
+    return true;
+  },
 });
 
 /**
@@ -499,10 +573,19 @@ worldLayer.addEventListener('click', (e) => {
   const portal = t.closest<HTMLElement>('.portal');
   if (portal) {
     e.preventDefault();
-    if (portal.dataset.target) goto(portal.dataset.target);
+    const to = world.byId.get(portal.dataset.target ?? '');
+    if (to) travelTo(to);
     return;
   }
   if (t.closest('a')) return;
+
+  // A click on the road itself sends him there.
+  if (onSurface()) {
+    const [wx, wy] = cam.screenToWorld(e.clientX, e.clientY);
+    const near = road.nearest(wx, wy);
+    if (near.d < 55) walker.goTo(near.s);
+    return;
+  }
 
   const el = t.closest<HTMLElement>('.node');
   const node = el?.dataset.id ? world.byId.get(el.dataset.id) : undefined;
@@ -521,6 +604,7 @@ window.addEventListener(
   'resize',
   () => {
     sizeToViewport();
+    layOverworld();
     // Frames depend on the viewport; keep whatever is on screen fitted to it.
     if (!blocked()) settleOn(current, 'instant');
   },
@@ -569,6 +653,8 @@ function frame(now: number): void {
   elapsed += dt;
 
   railStep(dt);
+  // On the rail between two places he is placed by it; otherwise he moves himself.
+  if (!rail || rail.pos < 1) walker.update(dt, onSurface() ? input.steering : null);
   cam.update(dt);
   const ins = insets(current);
   focus = world.update(cam, current, dt, railOther, reduceMotion ? NaN : cam.viewW / 2 + (ins.left - ins.right) / 2);
@@ -578,6 +664,10 @@ function frame(now: number): void {
   field.draw(cam, elapsed);
   const rootZ = frameFor(world.root).z;
   horizon.draw(cam, elapsed, rootZ);
+  if (overworldShown()) {
+    overworld.update(dt, elapsed, !blocked());
+    overworld.draw(elapsed);
+  }
 
   const path = world.pathOf(focus);
   hud.update(cam, focus, path);

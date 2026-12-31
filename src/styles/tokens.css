@@ -13,6 +13,9 @@
  * for marks, rules and stamps but short of the 4.5:1 small text needs. Anything
  * set at label size uses --red-soft (6.5:1) instead.
  *
+ * The overworld and its pixel dress add night blues and lamp amber on top of
+ * these for the Design view; see overworld.css.
+ *
  * Dark by intent. There is no light theme, the same way an oscilloscope does
  * not have one.
  */
